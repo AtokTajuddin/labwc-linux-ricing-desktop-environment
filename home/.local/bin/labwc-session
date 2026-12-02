@@ -1,25 +1,91 @@
 #!/bin/sh
-# labwc session launcher, safe for hybrid GPU laptops (e.g. AMD/Intel iGPU + NVIDIA dGPU).
+# labwc session launcher. Picks the right rendering setup at every login:
 #
-# The GPU that drives the built-in display (boot_vga=1) is the only render device, so a
-# proprietary-driver dGPU never renders the desktop (avoids wlroots cursor/flicker issues).
-# Other GPUs are added only when one of their outputs has a monitor plugged in at login
-# (e.g. HDMI wired to the dGPU), or when LABWC_WITH_ALL_GPUS=1.
+#   hybrid   laptop with iGPU + dGPU (e.g. AMD/Intel + NVIDIA): the GPU that drives the
+#            built-in display (boot_vga=1) renders the desktop, so a proprietary-driver
+#            dGPU never does. Other GPUs are added only when one of their outputs has a
+#            monitor plugged in at login, or when LABWC_WITH_ALL_GPUS=1.
+#   gpu      single GPU: wlroots defaults.
+#   software no 3D-capable GPU (VMs without 3D acceleration, servers, simpledrm/efifb
+#            framebuffers, missing drivers): labwc renders on the CPU with pixman and
+#            OpenGL apps (DMS/quickshell, Ghostty) use Mesa's llvmpipe.
+#
+# Overrides: LABWC_RENDER_MODE=software|gpu forces a mode.
+# Check what would be used without starting labwc:  labwc-session --check
+#
 # cardN numbers can change between boots, so everything is resolved at login time.
+
+DRM_SYSFS="${DRM_SYSFS:-/sys/class/drm}"
+DRI_DIR="${DRI_DIR:-/dev/dri}"
+
+# KMS-only drivers: they can show a picture but have no 3D engine.
+SOFTWARE_DRIVERS=" simpledrm simple-framebuffer efifb vesafb ofdrm bochs bochs-drm cirrus cirrus-qemu qxl hyperv_drm vboxvideo ast mgag200 udl gm12u320 gud vkms "
+
 primary=""
 others=""
-for dev in /sys/class/drm/card[0-9]*; do
+cards=0
+gpu3d=0
+for dev in "$DRM_SYSFS"/card[0-9]*; do
     case "${dev##*/}" in *-*) continue ;; esac
     [ -e "$dev/device" ] || continue
-    node="/dev/dri/${dev##*/}"
+    cards=$((cards + 1))
+    node="$DRI_DIR/${dev##*/}"
+    driver="$(basename "$(readlink "$dev/device/driver" 2>/dev/null)" 2>/dev/null)"
+    case "$SOFTWARE_DRIVERS" in *" $driver "*) ;; *) gpu3d=1 ;; esac
     if [ "$(cat "$dev/device/boot_vga" 2>/dev/null)" = 1 ]; then
         primary="$node"
     elif [ "$LABWC_WITH_ALL_GPUS" = 1 ] || grep -qx connected "$dev"-*/status 2>/dev/null; then
         others="$others:$node"
     fi
 done
-if [ -n "$primary" ] && [ -n "$(ls /sys/class/drm/card[0-9]* -d 2>/dev/null | grep -v -- - | sed -n 2p)" ]; then
-    # Only pin devices on multi-GPU machines; single-GPU systems keep wlroots defaults.
-    export WLR_DRM_DEVICES="$primary$others"
+# No render node means no GPU that can accelerate anything.
+ls "$DRI_DIR"/renderD* >/dev/null 2>&1 || gpu3d=0
+
+mode="${LABWC_RENDER_MODE:-}"
+if [ -z "$mode" ]; then
+    if [ "$gpu3d" = 0 ]; then
+        mode=software
+    elif [ "$cards" -gt 1 ] && [ -n "$primary" ]; then
+        mode=hybrid
+    else
+        mode=gpu
+    fi
 fi
-exec labwc "$@"
+
+set_software() {
+    export WLR_RENDERER=pixman            # compositor draws on the CPU
+    export WLR_RENDERER_ALLOW_SOFTWARE=1  # allow llvmpipe if something asks for GL
+    export WLR_NO_HARDWARE_CURSORS=1      # virtual/framebuffer GPUs rarely have a cursor plane
+    export LIBGL_ALWAYS_SOFTWARE=1        # GL clients (quickshell, Ghostty) use llvmpipe
+    export GALLIUM_DRIVER=llvmpipe
+    export __GLX_VENDOR_LIBRARY_NAME=mesa
+    export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+    unset WLR_DRM_DEVICES
+}
+
+case "$mode" in
+    software) set_software ;;
+    hybrid) export WLR_DRM_DEVICES="$primary$others" ;;
+esac
+export LABWC_RENDER_MODE="$mode"
+
+if [ "$1" = "--check" ]; then
+    echo "mode=$mode cards=$cards gpu3d=$gpu3d"
+    env | grep -E '^(WLR_|LIBGL_|GALLIUM_|__GLX|__EGL)' | sort
+    exit 0
+fi
+
+[ "$mode" = software ] && exec labwc "$@"
+
+# GPU mode: if labwc dies right away (broken driver, VM without 3D acceleration,
+# wlroots refusing a software GL driver), start again with software rendering.
+start=$(date +%s)
+labwc "$@"
+rc=$?
+if [ "$rc" -ne 0 ] && [ $(($(date +%s) - start)) -lt 15 ]; then
+    echo "labwc-session: labwc failed in $mode mode (exit $rc), retrying with software rendering" >&2
+    set_software
+    export LABWC_RENDER_MODE=software
+    exec labwc "$@"
+fi
+exit "$rc"

@@ -27,9 +27,15 @@ installer supports Arch-based and Fedora-based systems.
   automatically.
 - **Titlebars that follow the wallpaper theme.** `labwc-dms-theme` turns the DMS matugen
   palette into a labwc theme and regenerates it whenever the DMS colors change.
-- **Hybrid GPU safe.** `labwc-session` renders on the GPU that drives the built-in panel,
-  so the NVIDIA dGPU never draws the desktop. The dGPU is only added when a monitor is
-  plugged into one of its ports at login.
+- **Runs with or without a GPU.** `labwc-session` picks the rendering setup at every
+  login:
+  - On hybrid laptops it renders on the GPU that drives the built-in panel, so the
+    NVIDIA dGPU never draws the desktop. The dGPU is only added when a monitor is
+    plugged into one of its ports at login.
+  - Without a 3D-capable GPU (VMs without 3D acceleration, servers, `simpledrm`/`efifb`
+    framebuffers, missing drivers) it switches to software rendering. labwc draws with
+    pixman, and DMS and Ghostty use Mesa llvmpipe.
+  - If labwc fails to start on the GPU, it retries in software mode automatically.
 - **Touchpad.** Three-finger swipe switches workspace, with natural scroll and tap to
   click.
 - **Quiet desktop.** Left/middle click and scroll on the wallpaper do nothing. Right
@@ -113,6 +119,21 @@ dms/overrides.json         DMS settings applied on top of yours
 scripts/ricing-apply-dms   merges overrides.json into the DMS config
 system/                    login session entry
 ```
+
+## Rendering modes
+
+`labwc-session --check` prints the mode it would use and the environment it sets.
+
+| Mode | When | Setup |
+|---|---|---|
+| `hybrid` | More than one GPU | Only the GPU behind the built-in display, plus any GPU with a monitor connected |
+| `gpu` | One 3D-capable GPU | wlroots defaults |
+| `software` | No render node, or only KMS-only drivers (`simpledrm`, `efifb`, `bochs`, `qxl`, `vboxvideo`, ...) | `WLR_RENDERER=pixman`, `LIBGL_ALWAYS_SOFTWARE=1` (llvmpipe), software cursor |
+
+To force a mode, set `LABWC_RENDER_MODE=software` or `LABWC_RENDER_MODE=gpu`, for
+example in the `Exec=` line of `/usr/share/wayland-sessions/labwc-hybrid.desktop`. In
+software mode everything runs on the CPU. If it feels slow, turn off blur and
+animations in DMS settings.
 
 ## Notes
 

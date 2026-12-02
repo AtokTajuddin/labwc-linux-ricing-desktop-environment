@@ -49,14 +49,14 @@ ARCH_PKGS=(
     xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk
     wtype wlr-randr swayidle wl-clipboard cliphist inotify-tools libinput-tools
     grim slurp ghostty fish python libxml2 gnome-keyring polkit
-    inter-font ttf-cascadia-code-nerd breeze-cursors
+    inter-font ttf-cascadia-code-nerd breeze-cursors mesa
 )
 FEDORA_PKGS=(
     labwc dms quickshell matugen xorg-x11-server-Xwayland
     xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk
     wtype wlr-randr swayidle wl-clipboard cliphist inotify-tools libinput-utils
     grim slurp ghostty fish python3 libxml2 gnome-keyring polkit git make
-    rsms-inter-fonts breeze-cursor-theme
+    rsms-inter-fonts breeze-cursor-theme mesa-dri-drivers mesa-libEGL mesa-libGL
 )
 # Fedora has no packaged "CaskaydiaCove Nerd Font"; Ghostty falls back to another
 # monospace font until one is installed from https://www.nerdfonts.com.
@@ -181,6 +181,9 @@ if [ "${#missing[@]}" -eq 0 ]; then
 else
     warn "missing: ${missing[*]} (install them manually, then re-run with --no-packages)"
 fi
+
+mode_line="$(sh "$REPO/home/.local/bin/labwc-session" --check 2>/dev/null | head -1)"
+[ -n "$mode_line" ] && info "Rendering at login: $mode_line (software = no 3D GPU, CPU rendering)"
 
 echo
 ok "Done. Log out, pick 'labwc + DMS' on the login screen, and log in."
