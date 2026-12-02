@@ -1,0 +1,58 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck libxml2-utils
+      - name: shellcheck
+        run: |
+          shellcheck -s sh home/.local/bin/labwc-session home/.config/labwc/autostart \
+            home/.config/labwc/outputs.sh tests/render-mode.sh
+          shellcheck install.sh sync.sh
+      - name: Python scripts compile
+        run: python3 -m py_compile scripts/ricing-apply-dms home/.local/bin/labwc-dms-theme
+      - name: XML and JSON are valid
+        run: |
+          xmllint --noout home/.config/labwc/*.xml
+          for f in dms/overrides.json home/.config/dms/plugins/*/plugin.json; do
+            python3 -m json.tool "$f" > /dev/null && echo "ok $f"
+          done
+      - name: Rendering mode detection
+        run: sh tests/render-mode.sh
+
+  installer:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["archlinux:latest", "fedora:latest"]
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Base tools
+        run: |
+          if command -v pacman >/dev/null; then
+            pacman -Sy --noconfirm --needed shadow util-linux findutils sed grep
+          else
+            dnf install -y -q shadow-utils util-linux findutils sed grep
+          fi
+      - name: install.sh --dry-run as a normal user
+        run: |
+          useradd -m tester
+          cp -r "$GITHUB_WORKSPACE" /home/tester/repo
+          chown -R tester: /home/tester/repo
+          runuser -u tester -- bash -c 'cd ~/repo && ./install.sh --dry-run' | tee /tmp/out.txt
+          grep -q 'Detected .* -> \(arch\|fedora\)' /tmp/out.txt
+          grep -q 'Rendering at login: mode=' /tmp/out.txt

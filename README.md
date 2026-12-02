@@ -1,4 +1,25 @@
-# labwc + DMS desktop
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img alt="labwc + DMS" src="assets/logo-light.svg" width="720">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://archlinux.org"><img alt="Arch Linux: supported" src="https://img.shields.io/badge/Arch_Linux-supported-1793D1?logo=archlinux&logoColor=white"></a>
+  <a href="https://fedoraproject.org"><img alt="Fedora: supported" src="https://img.shields.io/badge/Fedora-supported-51A2DA?logo=fedora&logoColor=white"></a>
+  <a href="https://wayland.freedesktop.org"><img alt="Wayland" src="https://img.shields.io/badge/Wayland-native-FFBC00?logo=wayland&logoColor=white"></a>
+  <a href="https://github.com/labwc/labwc"><img alt="labwc 0.20" src="https://img.shields.io/badge/labwc-0.20-6750a4"></a>
+  <a href="https://github.com/duxlabs-dev/dux-shell"><img alt="DMS 2.1" src="https://img.shields.io/badge/DMS-2.1-6750a4"></a>
+  <a href="#rendering-modes"><img alt="GPU: hybrid, single or none" src="https://img.shields.io/badge/GPU-hybrid_%7C_single_%7C_none-4f378b"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/AtokTajuddin/labwc-linux-ricing-desktop-environment/actions/workflows/check.yml"><img alt="checks" src="https://img.shields.io/github/actions/workflow/status/AtokTajuddin/labwc-linux-ricing-desktop-environment/check.yml?branch=main&label=checks&logo=githubactions&logoColor=white"></a>
+  <a href="https://github.com/AtokTajuddin/labwc-linux-ricing-desktop-environment/commits/main"><img alt="last commit" src="https://img.shields.io/github/last-commit/AtokTajuddin/labwc-linux-ricing-desktop-environment/main"></a>
+  <a href="https://github.com/AtokTajuddin/labwc-linux-ricing-desktop-environment"><img alt="repo size" src="https://img.shields.io/github/repo-size/AtokTajuddin/labwc-linux-ricing-desktop-environment"></a>
+  <a href="https://github.com/AtokTajuddin/labwc-linux-ricing-desktop-environment/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/AtokTajuddin/labwc-linux-ricing-desktop-environment?style=flat&logo=github"></a>
+</p>
 
 A light, mouse-first Wayland desktop that behaves like KDE Plasma or GNOME. It uses
 [labwc](https://github.com/labwc/labwc) as the compositor and
@@ -118,6 +139,8 @@ home/.local/bin/           labwc-session (GPU-aware launcher), labwc-dms-theme
 dms/overrides.json         DMS settings applied on top of yours
 scripts/ricing-apply-dms   merges overrides.json into the DMS config
 system/                    login session entry
+tests/                     rendering-mode detection tests (run in CI)
+assets/                    logo
 ```
 
 ## Rendering modes

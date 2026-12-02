@@ -8,6 +8,7 @@
 #
 # Existing files are backed up to ~/.local/state/desktop-ricing/backups/<timestamp>/.
 set -euo pipefail
+USER="${USER:-$(id -un)}"
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -35,6 +36,7 @@ run()  { if [ "$DRY" = 1 ]; then echo "   [dry-run] $*"; else "$@"; fi; }
 [ "$(id -u)" = 0 ] && { echo "Run as your normal user, not root (sudo is used where needed)." >&2; exit 1; }
 
 # ---------------------------------------------------------------- distro
+# shellcheck source=/dev/null
 . /etc/os-release
 DISTRO=""
 case " ${ID:-} ${ID_LIKE:-} " in
