@@ -56,6 +56,13 @@ def apply(ov):
             for w in bars[0].get(section, []):
                 if isinstance(w, dict) and w.get("id") in ov.get("barWidgets", {}):
                     w.update(ov["barWidgets"][w["id"]])
+        for add in ov.get("barAddWidgets", []):
+            items = bars[0].setdefault(add["section"], [])
+            ids = [w if isinstance(w, str) else w.get("id") for w in items]
+            if add["widget"]["id"] in ids:
+                continue
+            pos = ids.index(add["after"]) + 1 if add.get("after") in ids else len(items)
+            items.insert(pos, dict(add["widget"]))
     docks = s.get("dockConfigs") or []
     if docks:
         docks[0].update(ov.get("dock", {}))

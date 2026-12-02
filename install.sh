@@ -51,7 +51,7 @@ ARCH_PKGS=(
     xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk
     wtype wlr-randr swayidle wl-clipboard cliphist inotify-tools libinput-tools
     grim slurp ghostty fish python libxml2 gnome-keyring polkit
-    inter-font breeze-cursors mesa
+    inter-font breeze-cursors mesa libnotify sound-theme-freedesktop
 )
 FEDORA_PKGS=(
     labwc dms quickshell matugen xorg-x11-server-Xwayland
@@ -59,6 +59,7 @@ FEDORA_PKGS=(
     wtype wlr-randr swayidle wl-clipboard cliphist inotify-tools libinput-utils
     grim slurp ghostty fish python3 libxml2 gnome-keyring polkit git make
     rsms-inter-fonts breeze-cursor-theme mesa-dri-drivers mesa-libEGL mesa-libGL
+    libnotify sound-theme-freedesktop
 )
 
 install_arch() {

@@ -46,6 +46,11 @@ installer supports Arch-based and Fedora-based systems.
   and shows dots under running apps. Pinned and running icons are merged into one, for
   every app. The `dockPinMatch` plugin maps window app-ids to the pinned `.desktop` ids
   automatically.
+- **Pomodoro timer in the bar.** It sits next to the clock and uses the DMS theme
+  colors. Left click opens the panel with the timer, phase switcher and settings
+  (focus, short and long break length, rounds, auto-start, notification, sound). Right
+  click starts or pauses. The timer keeps running across DMS restarts and is the same on
+  every monitor.
 - **Titlebars that follow the wallpaper theme.** `labwc-dms-theme` turns the DMS matugen
   palette into a labwc theme and regenerates it whenever the DMS colors change.
 - **Runs with or without a GPU.** `labwc-session` picks the rendering setup at every
@@ -130,11 +135,14 @@ home path into `@HOME@`. Check the result with `git diff` and commit.
 
 Screenshots are saved to `~/Pictures/Screenshots` and copied to the clipboard.
 
+The Pomodoro timer can also be driven from a terminal or your own keybinds:
+`dms ipc call pomodoro toggle` (or `start`, `pause`, `reset`, `skip`, `status`).
+
 ## Layout
 
 ```
 home/.config/labwc/        rc.xml, menu.xml, environment, autostart, outputs.sh
-home/.config/dms/plugins/  smartBarHide, dockPinMatch (DMS daemon plugins)
+home/.config/dms/plugins/  smartBarHide, dockPinMatch (daemons), pomodoro (bar widget)
 home/.local/bin/           labwc-session (GPU-aware launcher), labwc-dms-theme
 dms/overrides.json         DMS settings applied on top of yours
 scripts/ricing-apply-dms   merges overrides.json into the DMS config

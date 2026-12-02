@@ -1,0 +1,13 @@
+{
+    "id": "pomodoro",
+    "name": "Pomodoro",
+    "description": "Pomodoro timer for the bar: focus and break phases with adjustable lengths, auto-start, notifications and a daily count",
+    "version": "1.0.0",
+    "author": "AtokTajuddin",
+    "type": "widget",
+    "capabilities": ["dankbar-widget"],
+    "component": "./Pomodoro.qml",
+    "icon": "timer",
+    "requires_dms": ">=1.7.0",
+    "permissions": ["settings_read", "settings_write"]
+}
