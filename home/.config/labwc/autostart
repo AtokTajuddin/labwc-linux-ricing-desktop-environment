@@ -1,0 +1,24 @@
+# Run by labwc at login (sh).
+
+# Per-machine display layout (scale, mode). Edit outputs.sh for your monitors.
+[ -x "$HOME/.config/labwc/outputs.sh" ] && "$HOME/.config/labwc/outputs.sh" >/dev/null 2>&1
+
+# Shell: bar, dock, launcher, notifications, lock screen, polkit agent
+dms run >/tmp/dms-labwc.log 2>&1 &
+
+wl-paste --watch cliphist store &
+gnome-keyring-daemon --start --components=secrets >/dev/null &
+swayidle -w \
+  timeout 600 'dms ipc call lock lock' \
+  timeout 900 'dms dpms off' resume 'dms dpms on' \
+  before-sleep 'dms ipc call lock lock' &
+
+# 3-finger touchpad swipe (switch workspace)
+libinput-gestures >/tmp/libinput-gestures.log 2>&1 &
+
+# Titlebar/menu colors follow the DMS (matugen) palette; regenerate on theme change
+"$HOME/.local/bin/labwc-dms-theme" >/dev/null 2>&1
+( while inotifywait -qq -e close_write,moved_to "$HOME/.cache/dms/"; do sleep 0.5; "$HOME/.local/bin/labwc-dms-theme"; done ) >/dev/null 2>&1 &
+
+# First login after install: apply the DMS overrides once DMS has written its settings
+[ -f "$HOME/.local/state/desktop-ricing/dms-pending" ] && "$HOME/.local/bin/ricing-apply-dms" --wait >/tmp/ricing-apply-dms.log 2>&1 &

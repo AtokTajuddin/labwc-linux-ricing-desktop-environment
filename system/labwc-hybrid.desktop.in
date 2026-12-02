@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=labwc + DMS
+Comment=labwc (iGPU rendering, dGPU offload) with Dux Modular Shell
+Exec=@HOME@/.local/bin/labwc-session
+Type=Application
+DesktopNames=labwc;wlroots

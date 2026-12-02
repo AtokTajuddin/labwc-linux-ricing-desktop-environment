@@ -1,0 +1,63 @@
+{
+  "_comment": "Partial DMS settings applied on top of ~/.config/dms/settings.json by ricing-apply-dms. Only keys listed here are changed.",
+  "bar": {
+    "island": false,
+    "autoHide": false,
+    "autoHideDelay": 100,
+    "visible": true
+  },
+  "barWidgets": {
+    "music": {
+      "mediaShowLyrics": false
+    }
+  },
+  "dock": {
+    "enabled": true,
+    "position": 1,
+    "mode": "compact",
+    "iconSize": 48,
+    "spacing": 6,
+    "itemSpacing": 6,
+    "margin": 8,
+    "bottomGap": 8,
+    "transparency": 0,
+    "followInterfaceStyle": false,
+    "autoHide": true,
+    "smartAutoHide": false,
+    "useOverlayLayer": true,
+    "showOnFullscreen": false,
+    "groupByApp": true,
+    "separatePinnedAndRunningApps": false,
+    "indicatorStyle": "dots",
+    "launcherEnabled": true,
+    "showTrash": true,
+    "borderEnabled": false,
+    "magnification": true,
+    "magnificationScale": 160,
+    "magnificationProfile": "parabolic",
+    "magnificationExpand": true
+  },
+  "settings": {
+    "cursorSettings": {
+      "size": 32
+    }
+  },
+  "plugins": {
+    "smartBarHide": {
+      "enabled": true
+    },
+    "dockPinMatch": {
+      "enabled": true
+    }
+  },
+  "dockPins": [
+    "org.kde.dolphin",
+    "zen",
+    "com.microsoft.VSCode",
+    "obsidian",
+    "notion",
+    "spotify",
+    "burpsuite",
+    "com.mitchellh.ghostty"
+  ]
+}

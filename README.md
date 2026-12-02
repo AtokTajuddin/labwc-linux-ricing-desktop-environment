@@ -1,0 +1,127 @@
+# labwc + DMS desktop
+
+A light, mouse-first Wayland desktop that behaves like KDE Plasma or GNOME. It uses
+[labwc](https://github.com/labwc/labwc) as the compositor and
+[DMS (Dux Modular Shell)](https://github.com/duxlabs-dev/dux-shell) as the bar, dock,
+launcher, notification center and lock screen.
+
+Built and used daily on a hybrid-GPU laptop (AMD 680M + RTX 3070) running CachyOS. The
+installer supports Arch-based and Fedora-based systems.
+
+![Desktop](screenshots/desktop.webp)
+
+![Terminals snapped side by side](screenshots/terminals.webp)
+
+| Launcher | Control center |
+|---|---|
+| ![Launcher](screenshots/launcher.webp) | ![Control center](screenshots/control-center.webp) |
+
+## What you get
+
+- **Plasma-style top bar.** It hides while a maximized or fullscreen window is on the
+  current workspace and comes back when there is none, like Plasma's "Dodge Windows". DMS
+  has no smart hide on labwc, so the `smartBarHide` plugin provides it.
+- **macOS-style dock.** It auto-hides, has no background box, magnifies icons on hover,
+  and shows dots under running apps. Pinned and running icons are merged into one, for
+  every app. The `dockPinMatch` plugin maps window app-ids to the pinned `.desktop` ids
+  automatically.
+- **Titlebars that follow the wallpaper theme.** `labwc-dms-theme` turns the DMS matugen
+  palette into a labwc theme and regenerates it whenever the DMS colors change.
+- **Hybrid GPU safe.** `labwc-session` renders on the GPU that drives the built-in panel,
+  so the NVIDIA dGPU never draws the desktop. The dGPU is only added when a monitor is
+  plugged into one of its ports at login.
+- **Touchpad.** Three-finger swipe switches workspace, with natural scroll and tap to
+  click.
+- **Quiet desktop.** Left/middle click and scroll on the wallpaper do nothing. Right
+  click opens a small desktop menu.
+- **Ghostty** is the default terminal and starts fish.
+
+## Install
+
+```sh
+git clone https://github.com/AtokTajuddin/labwc-linux-ricing-desktop-environment.git
+cd labwc-linux-ricing-desktop-environment
+./install.sh
+```
+
+Then log out, choose **labwc + DMS** on the login screen, and log in.
+
+`install.sh` does the following:
+
+- Detects Arch or Fedora (including derivatives such as CachyOS, EndeavourOS and Nobara).
+- Installs the packages:
+  - Arch uses `pacman`, plus `paru`/`yay` for `libinput-gestures`.
+  - Fedora uses `dnf`, plus the `duxlabs/dms` and `scottames/ghostty` COPRs.
+- Copies the config into `~`. Every file it replaces is backed up first to
+  `~/.local/state/desktop-ricing/backups/<timestamp>/`.
+- Adds the login session to `/usr/share/wayland-sessions/`.
+- Adds you to the `input` group, which the touchpad gestures need.
+- Merges the DMS tweaks (bar, dock, plugins, pinned apps) into your existing DMS
+  settings, changing only the keys it sets. On a fresh install it waits for the first
+  login, applies them, and restarts DMS once.
+
+| Option | Effect |
+|---|---|
+| `--dry-run` | Show every step, change nothing |
+| `--no-packages` | Only deploy the config |
+| `--no-system` | Skip everything that needs `sudo` |
+
+After installing, set your display scale and mode in `~/.config/labwc/outputs.sh` (run
+`wlr-randr` to list outputs).
+
+### Keeping the repo up to date
+
+`./sync.sh` copies the live config from your machine back into the repo, turning your
+home path into `@HOME@`. Check the result with `git diff` and commit.
+
+## Shortcuts
+
+| Keys | Action |
+|---|---|
+| `Super` / `Alt+Space` / `Alt+F2` | App launcher |
+| `Ctrl+Alt+T` / `Super+Enter` | Ghostty |
+| `Super+E` | File manager |
+| `Alt+Tab` / `Super+Tab` | Switch windows |
+| `Super+Left` / `Super+Right` | Snap to the left or right half |
+| `Super+Up` / `Super+Down` | Maximize / minimize |
+| `Super+D` | Show desktop |
+| `F11` | Fullscreen |
+| `Alt+F4` / `Super+Q` | Close window |
+| `Super+Ctrl+Left/Right`, `Ctrl+Alt+Left/Right` | Previous/next workspace |
+| `Super+Ctrl+Shift+Left/Right` | Move window to the previous/next workspace |
+| Three-finger swipe | Previous/next workspace |
+| `Print` / `Super+Shift+S` | Screenshot of a selected region |
+| `Super+Print` / `Shift+Print` | Screenshot of the whole screen |
+| `Super+V` | Clipboard history |
+| `Super+N` | Notifications |
+| `Super+,` | DMS settings |
+| `Super+L` | Lock |
+| `Super+Escape` | Power menu |
+| `Super+Shift+R` | Reload labwc config |
+| `Super` + left/right drag | Move / resize a window |
+
+Screenshots are saved to `~/Pictures/Screenshots` and copied to the clipboard.
+
+## Layout
+
+```
+home/.config/labwc/        rc.xml, menu.xml, environment, autostart, outputs.sh
+home/.config/dms/plugins/  smartBarHide, dockPinMatch (DMS daemon plugins)
+home/.config/ghostty/      terminal config, shaders, profiles
+home/.local/bin/           labwc-session (GPU-aware launcher), labwc-dms-theme
+dms/overrides.json         DMS settings applied on top of yours
+scripts/ricing-apply-dms   merges overrides.json into the DMS config
+system/                    login session entry
+```
+
+## Notes
+
+- labwc's foreign-toplevel protocol does not report window geometry or workspace.
+  Because of that, `smartBarHide` treats a window as belonging to the workspace where it
+  was opened or last focused. A normal window dragged under the bar does not hide it.
+- Screen sharing uses `xdg-desktop-portal-wlr`, which shares a whole output, not a single
+  window.
+- On Fedora, Ghostty comes from a community COPR, and the CaskaydiaCove Nerd Font has to
+  be installed manually from [nerdfonts.com](https://www.nerdfonts.com).
+- The Ghostty background images in `home/.config/ghostty/bg/` are personal wallpapers.
+  Replace them with your own.

@@ -1,0 +1,122 @@
+<?xml version="1.0"?>
+<!-- labwc + DMS. Shortcuts mirror the user's KDE Plasma setup (see ~/.claude/CLAUDE.md). -->
+<labwc_config>
+
+  <core>
+    <gap>8</gap>
+    <adaptiveSync>no</adaptiveSync>
+  </core>
+
+  <theme>
+    <cornerRadius>10</cornerRadius>
+    <dropShadows>yes</dropShadows>
+    <font place="ActiveWindow"><name>Inter</name><size>10</size><weight>bold</weight></font>
+    <font place="InactiveWindow"><name>Inter</name><size>10</size></font>
+    <font place="MenuItem"><name>Inter</name><size>10</size></font>
+    <font place="OnScreenDisplay"><name>Inter</name><size>10</size></font>
+  </theme>
+
+  <placement><policy>cascade</policy></placement>
+
+  <!-- Drag a window to a screen edge to snap, to the top edge to maximize (KDE/GNOME style) -->
+  <snapping>
+    <range>10</range>
+    <topMaximize>yes</topMaximize>
+  </snapping>
+
+  <desktops number="4" />
+
+  <windowSwitcher show="yes" preview="yes" outlines="yes" />
+
+  <keyboard>
+    <!-- Window switching -->
+    <keybind key="A-Tab"><action name="NextWindow" /></keybind>
+    <keybind key="A-S-Tab"><action name="PreviousWindow" /></keybind>
+    <keybind key="W-Tab"><action name="NextWindow" /></keybind>
+
+    <!-- Close / fullscreen -->
+    <keybind key="A-F4"><action name="Close" /></keybind>
+    <keybind key="W-q"><action name="Close" /></keybind>
+    <keybind key="F11"><action name="ToggleFullscreen" /></keybind>
+
+    <!-- Tile / maximize / minimize -->
+    <keybind key="W-Left"><action name="SnapToEdge" direction="left" /></keybind>
+    <keybind key="W-Right"><action name="SnapToEdge" direction="right" /></keybind>
+    <keybind key="W-Up"><action name="ToggleMaximize" /></keybind>
+    <keybind key="W-Down"><action name="Iconify" /></keybind>
+    <keybind key="W-d"><action name="ToggleShowDesktop" /></keybind>
+
+    <!-- Virtual desktops -->
+    <keybind key="W-C-Left"><action name="GoToDesktop" to="left" wrap="yes" /></keybind>
+    <keybind key="W-C-Right"><action name="GoToDesktop" to="right" wrap="yes" /></keybind>
+    <keybind key="C-A-Left"><action name="GoToDesktop" to="left" wrap="yes" /></keybind>
+    <keybind key="C-A-Right"><action name="GoToDesktop" to="right" wrap="yes" /></keybind>
+    <keybind key="W-C-S-Left"><action name="SendToDesktop" to="left" follow="yes" wrap="yes" /></keybind>
+    <keybind key="W-C-S-Right"><action name="SendToDesktop" to="right" follow="yes" wrap="yes" /></keybind>
+
+    <!-- DMS launcher: Super alone, Alt+Space, Alt+F2 -->
+    <keybind key="Super_L" onRelease="yes"><action name="Execute" command="dms ipc call spotlight toggle" /></keybind>
+    <keybind key="A-space"><action name="Execute" command="dms ipc call spotlight toggle" /></keybind>
+    <keybind key="A-F2"><action name="Execute" command="dms ipc call spotlight toggle" /></keybind>
+
+    <!-- DMS panels -->
+    <keybind key="W-l"><action name="Execute" command="dms ipc call lock lock" /></keybind>
+    <keybind key="W-v"><action name="Execute" command="dms ipc call clipboard toggle" /></keybind>
+    <keybind key="W-n"><action name="Execute" command="dms ipc call notifications toggle" /></keybind>
+    <keybind key="W-comma"><action name="Execute" command="dms ipc call settings toggle" /></keybind>
+    <keybind key="W-Escape"><action name="Execute" command="dms ipc call powermenu toggle" /></keybind>
+
+    <!-- Apps (default terminal: Ghostty) -->
+    <keybind key="C-A-t"><action name="Execute" command="ghostty" /></keybind>
+    <keybind key="W-Return"><action name="Execute" command="ghostty" /></keybind>
+    <keybind key="C-A-k"><action name="Execute" command="konsole" /></keybind>
+    <keybind key="W-e"><action name="Execute" command="dolphin" /></keybind>
+
+    <!-- Screenshots, Plasma-style (Print = region select, like flameshot gui).
+         dms screenshot saves a file + copies to clipboard. -->
+    <keybind key="Print"><action name="Execute" command="dms screenshot -d @HOME@/Pictures/Screenshots" /></keybind>
+    <keybind key="W-S-s"><action name="Execute" command="dms screenshot -d @HOME@/Pictures/Screenshots" /></keybind>
+    <keybind key="W-S-Print"><action name="Execute" command="dms screenshot -d @HOME@/Pictures/Screenshots" /></keybind>
+    <keybind key="S-Print"><action name="Execute" command="dms screenshot full -d @HOME@/Pictures/Screenshots" /></keybind>
+    <keybind key="W-Print"><action name="Execute" command="dms screenshot full -d @HOME@/Pictures/Screenshots" /></keybind>
+
+    <!-- Media keys -->
+    <keybind key="XF86AudioRaiseVolume"><action name="Execute" command="dms ipc call audio increment 3" /></keybind>
+    <keybind key="XF86AudioLowerVolume"><action name="Execute" command="dms ipc call audio decrement 3" /></keybind>
+    <keybind key="XF86AudioMute"><action name="Execute" command="dms ipc call audio mute" /></keybind>
+    <keybind key="XF86AudioMicMute"><action name="Execute" command="dms ipc call audio micmute" /></keybind>
+    <keybind key="XF86MonBrightnessUp"><action name="Execute" command="dms ipc call brightness increment 5" /></keybind>
+    <keybind key="XF86MonBrightnessDown"><action name="Execute" command="dms ipc call brightness decrement 5" /></keybind>
+
+    <!-- Reload labwc config -->
+    <keybind key="W-S-r"><action name="Reconfigure" /></keybind>
+  </keyboard>
+
+  <mouse>
+    <!-- Defaults: drag titlebar, double-click to maximize, Alt+drag move, Alt+right-drag resize -->
+    <default />
+    <!-- Empty desktop: left/middle click and scroll do nothing,
+         right click opens the desktop menu (root-menu in menu.xml) -->
+    <context name="Root">
+      <mousebind button="Left" action="Press" />
+      <mousebind button="Middle" action="Press" />
+      <mousebind direction="Up" action="Scroll" />
+      <mousebind direction="Down" action="Scroll" />
+      <mousebind button="Right" action="Press"><action name="ShowMenu" menu="root-menu" /></mousebind>
+    </context>
+    <!-- Extra: Super+left-drag moves, Super+right-drag resizes -->
+    <context name="Frame">
+      <mousebind button="W-Left" action="Drag"><action name="Move" /></mousebind>
+      <mousebind button="W-Right" action="Drag"><action name="Resize" /></mousebind>
+    </context>
+  </mouse>
+
+  <libinput>
+    <device category="touchpad">
+      <naturalScroll>yes</naturalScroll>
+      <tap>yes</tap>
+      <disableWhileTyping>yes</disableWhileTyping>
+    </device>
+  </libinput>
+
+</labwc_config>

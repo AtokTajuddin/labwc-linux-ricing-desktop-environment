@@ -1,0 +1,9 @@
+{
+  "id": "smartBarHide",
+  "name": "Smart Bar Hide",
+  "description": "Plasma 'Dodge Windows' for labwc: hide the bar while any maximized/fullscreen window is on the current workspace.",
+  "version": "2.0.0",
+  "author": "local",
+  "type": "daemon",
+  "component": "./SmartBarHide.qml"
+}

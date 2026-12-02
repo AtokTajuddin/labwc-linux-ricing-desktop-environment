@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu>
+
+<!-- Right click on a window titlebar (same as labwc default) -->
+<menu id="client-menu">
+  <item label="Minimize"><action name="Iconify" /></item>
+  <item label="Maximize"><action name="ToggleMaximize" /></item>
+  <item label="Fullscreen"><action name="ToggleFullscreen" /></item>
+  <item label="Always on Top"><action name="ToggleAlwaysOnTop" /></item>
+  <menu id="client-send-to-menu" />
+  <separator />
+  <item label="Close"><action name="Close" /></item>
+</menu>
+
+<!-- Right click on the empty desktop -->
+<menu id="root-menu">
+  <item label="All Apps"><action name="Execute" command="dms ipc call spotlight toggle" /></item>
+  <item label="Terminal"><action name="Execute" command="ghostty" /></item>
+  <item label="File Manager"><action name="Execute" command="dolphin" /></item>
+  <separator />
+  <item label="Next Wallpaper"><action name="Execute" command="dms ipc call wallpaper next" /></item>
+  <item label="DMS Settings"><action name="Execute" command="dms ipc call settings toggle" /></item>
+  <separator />
+  <item label="Reload labwc"><action name="Reconfigure" /></item>
+  <item label="Power..."><action name="Execute" command="dms ipc call powermenu toggle" /></item>
+</menu>
+
+</openbox_menu>

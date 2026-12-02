@@ -1,0 +1,9 @@
+{
+  "id": "dockPinMatch",
+  "name": "Dock Pin Match",
+  "description": "Merge running windows into their pinned dock icon for every pinned app, by generating app-id substitutions from each pin's desktop entry (StartupWMClass, case variants, executable name).",
+  "version": "1.0.0",
+  "author": "local",
+  "type": "daemon",
+  "component": "./DockPinMatch.qml"
+}

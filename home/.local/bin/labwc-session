@@ -1,0 +1,25 @@
+#!/bin/sh
+# labwc session launcher, safe for hybrid GPU laptops (e.g. AMD/Intel iGPU + NVIDIA dGPU).
+#
+# The GPU that drives the built-in display (boot_vga=1) is the only render device, so a
+# proprietary-driver dGPU never renders the desktop (avoids wlroots cursor/flicker issues).
+# Other GPUs are added only when one of their outputs has a monitor plugged in at login
+# (e.g. HDMI wired to the dGPU), or when LABWC_WITH_ALL_GPUS=1.
+# cardN numbers can change between boots, so everything is resolved at login time.
+primary=""
+others=""
+for dev in /sys/class/drm/card[0-9]*; do
+    case "${dev##*/}" in *-*) continue ;; esac
+    [ -e "$dev/device" ] || continue
+    node="/dev/dri/${dev##*/}"
+    if [ "$(cat "$dev/device/boot_vga" 2>/dev/null)" = 1 ]; then
+        primary="$node"
+    elif [ "$LABWC_WITH_ALL_GPUS" = 1 ] || grep -qx connected "$dev"-*/status 2>/dev/null; then
+        others="$others:$node"
+    fi
+done
+if [ -n "$primary" ] && [ -n "$(ls /sys/class/drm/card[0-9]* -d 2>/dev/null | grep -v -- - | sed -n 2p)" ]; then
+    # Only pin devices on multi-GPU machines; single-GPU systems keep wlroots defaults.
+    export WLR_DRM_DEVICES="$primary$others"
+fi
+exec labwc "$@"

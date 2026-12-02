@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Merge desktop-ricing DMS overrides into the live DMS config.
+
+Only the keys listed in overrides.json are touched; everything else in
+~/.config/dms/settings.json stays as it is.
+
+  ricing-apply-dms [--wait] [overrides.json]
+
+--wait  block until DMS has created settings.json (first login on a fresh
+        install), then apply, restart DMS and remove the one-shot marker.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+HOME = os.path.expanduser("~")
+CFG = os.path.join(HOME, ".config/dms")
+SETTINGS = os.path.join(CFG, "settings.json")
+PLUGIN_SETTINGS = os.path.join(CFG, "plugin_settings.json")
+SESSION = os.path.join(HOME, ".local/state/dms/session.json")
+DEFAULT_OVERRIDES = os.path.join(HOME, ".local/share/desktop-ricing/dms-overrides.json")
+MARKER = os.path.join(HOME, ".local/state/desktop-ricing/dms-pending")
+
+
+def load(path, default):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def save(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if os.path.exists(path):
+        shutil.copy2(path, path + ".bak." + time.strftime("%Y%m%d-%H%M%S"))
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(data, f, indent=2)
+    os.replace(tmp, path)
+
+
+def apply(ov):
+    s = load(SETTINGS, None)
+    if s is None:
+        print("settings.json not found yet: log in to the labwc + DMS session once first.")
+        return False
+
+    bars = s.get("barConfigs") or []
+    if bars:
+        bars[0].update(ov.get("bar", {}))
+        for section in ("leftWidgets", "centerWidgets", "rightWidgets"):
+            for w in bars[0].get(section, []):
+                if isinstance(w, dict) and w.get("id") in ov.get("barWidgets", {}):
+                    w.update(ov["barWidgets"][w["id"]])
+    docks = s.get("dockConfigs") or []
+    if docks:
+        docks[0].update(ov.get("dock", {}))
+    for key, val in ov.get("settings", {}).items():
+        if isinstance(val, dict) and isinstance(s.get(key), dict):
+            s[key].update(val)
+        else:
+            s[key] = val
+    save(SETTINGS, s)
+
+    ps = load(PLUGIN_SETTINGS, {})
+    for pid, conf in ov.get("plugins", {}).items():
+        ps.setdefault(pid, {}).update(conf)
+    save(PLUGIN_SETTINGS, ps)
+
+    if ov.get("dockPins"):
+        sess = load(SESSION, {})
+        pins = sess.setdefault("dockPins", {})
+        current = pins.get("dock", [])
+        pins["dock"] = current + [p for p in ov["dockPins"] if p not in current]
+        save(SESSION, sess)
+
+    print("DMS overrides applied.")
+    return True
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    wait = "--wait" in sys.argv
+    ov = load(args[0] if args else DEFAULT_OVERRIDES, None)
+    if ov is None:
+        sys.exit("overrides file not found")
+
+    if wait:
+        for _ in range(120):
+            if os.path.exists(SETTINGS):
+                break
+            time.sleep(1)
+        time.sleep(3)  # let DMS finish its first write
+
+    if apply(ov):
+        if os.environ.get("WAYLAND_DISPLAY") and shutil.which("dms"):
+            subprocess.run(["dms", "restart"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if os.path.exists(MARKER):
+            os.remove(MARKER)
+
+
+if __name__ == "__main__":
+    main()
