@@ -49,7 +49,7 @@ ARCH_PKGS=(
     xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk
     wtype wlr-randr swayidle wl-clipboard cliphist inotify-tools libinput-tools
     grim slurp ghostty fish python libxml2 gnome-keyring polkit
-    inter-font ttf-cascadia-code-nerd breeze-cursors mesa
+    inter-font breeze-cursors mesa
 )
 FEDORA_PKGS=(
     labwc dms quickshell matugen xorg-x11-server-Xwayland
@@ -58,8 +58,6 @@ FEDORA_PKGS=(
     grim slurp ghostty fish python3 libxml2 gnome-keyring polkit git make
     rsms-inter-fonts breeze-cursor-theme mesa-dri-drivers mesa-libEGL mesa-libGL
 )
-# Fedora has no packaged "CaskaydiaCove Nerd Font"; Ghostty falls back to another
-# monospace font until one is installed from https://www.nerdfonts.com.
 
 install_arch() {
     info "Installing packages with pacman"

@@ -40,7 +40,8 @@ installer supports Arch-based and Fedora-based systems.
   click.
 - **Quiet desktop.** Left/middle click and scroll on the wallpaper do nothing. Right
   click opens a small desktop menu.
-- **Ghostty** is the default terminal and starts fish.
+- **Ghostty** is the default terminal. Its own config is not part of this repo, so it
+  keeps whatever you already have in `~/.config/ghostty`.
 
 ## Install
 
@@ -113,7 +114,6 @@ Screenshots are saved to `~/Pictures/Screenshots` and copied to the clipboard.
 ```
 home/.config/labwc/        rc.xml, menu.xml, environment, autostart, outputs.sh
 home/.config/dms/plugins/  smartBarHide, dockPinMatch (DMS daemon plugins)
-home/.config/ghostty/      terminal config, shaders, profiles
 home/.local/bin/           labwc-session (GPU-aware launcher), labwc-dms-theme
 dms/overrides.json         DMS settings applied on top of yours
 scripts/ricing-apply-dms   merges overrides.json into the DMS config
@@ -142,7 +142,4 @@ animations in DMS settings.
   was opened or last focused. A normal window dragged under the bar does not hide it.
 - Screen sharing uses `xdg-desktop-portal-wlr`, which shares a whole output, not a single
   window.
-- On Fedora, Ghostty comes from a community COPR, and the CaskaydiaCove Nerd Font has to
-  be installed manually from [nerdfonts.com](https://www.nerdfonts.com).
-- The Ghostty background images in `home/.config/ghostty/bg/` are personal wallpapers.
-  Replace them with your own.
+- On Fedora, Ghostty comes from a community COPR.
